@@ -1,14 +1,17 @@
 import { useState, type CSSProperties } from 'react'
-import { KIND_NAME, type Item } from '../game/catalog'
+import { KIND_NAME, type GoodnightNote, type Item } from '../game/catalog'
 import { Balloon, Bubble, Fence, GiftSmall, ItemTile, Kitten, Sheep, SleepyMoon } from './characters'
 import { CANDY_COLORS, Konpeito, SPARKLE_PATH } from './icons'
+import { NoteEmblem } from './outfits'
 
 /** 一次要拆的礼物：升级、补发、或者装扮页里的"看一看" */
 export interface GiftShow {
   key: string
   style: string // 用哪种升级动画
   title: string
-  items: Item[] // 空的就是一小罐金平糖
+  items: Item[] // 空的就是晚安小签 / 一小罐金平糖
+  note?: GoodnightNote | null
+  newTitle?: string | null
   bonus: number
   catchup?: boolean
   preview?: boolean
@@ -105,28 +108,37 @@ function Stage({ style }: { style: string }) {
 /** 升级礼物：东西送到以后，从中间慢慢飘出来 */
 export function GiftOverlay({ show, onEquip, onDress, onClose }: Props) {
   const [skip, setSkip] = useState(false)
-  const { style, items, bonus } = show
+  const { style, items, note, newTitle, bonus } = show
   const one = items.length === 1 ? items[0] : null
+  const displayItems = items.length > 6 ? items.slice(0, 6) : items
   const sub = show.preview
     ? `${one ? KIND_NAME[one.kind] : ''}预览`
     : show.catchup
-      ? `之前升级欠你的 ${items.length} 份礼物，一次补给你`
+      ? `之前升级欠你的 ${items.length} 份新礼物，一次补给你`
       : one
         ? `送你一个新${KIND_NAME[one.kind]}：「${one.name}」${one.kind === 'levelup' ? '，以后升级时会随机出现' : ''}`
-        : `送你一小罐金平糖 +${bonus}`
+        : note
+          ? `收到一张晚安小签，外加金平糖 +${bonus}`
+          : `送你一小罐金平糖 +${bonus}`
 
   return (
     <div className={`gift style-${style}${skip ? ' skip' : ''}`} onClick={() => setSkip(true)}>
       <div className="gift-stage">
         <Stage style={style} />
-        <div className={items.length > 1 ? 'gift-item many' : 'gift-item'}>
-          {items.length > 0
-            ? items.map((i) => <ItemTile key={i.id} item={i} />)
-            : (
-              <div className="candy-pile">
-                {CANDY_COLORS.concat(CANDY_COLORS).map((c, i) => <Konpeito key={i} color={c} className={`k k${i}`} />)}
-              </div>
-            )}
+        <div className={displayItems.length > 1 ? 'gift-item many' : 'gift-item'}>
+          {displayItems.length > 0
+            ? displayItems.map((i) => <ItemTile key={i.id} item={i} />)
+            : note
+              ? (
+                <div className="gift-note-tile">
+                  <NoteEmblem icon={note.icon} />
+                </div>
+              )
+              : (
+                <div className="candy-pile">
+                  {CANDY_COLORS.concat(CANDY_COLORS).map((c, i) => <Konpeito key={i} color={c} className={`k k${i}`} />)}
+                </div>
+              )}
           {Array.from({ length: 8 }, (_, i) => (
             <svg key={i} className="gift-spark" viewBox="0 0 24 24" aria-hidden="true" style={{ '--a': `${i * 45}deg` } as CSSProperties}>
               <path d={SPARKLE_PATH} fill="currentColor" />
@@ -137,7 +149,14 @@ export function GiftOverlay({ show, onEquip, onDress, onClose }: Props) {
 
       <div className="gift-panel" onClick={(e) => e.stopPropagation()}>
         <div className="gift-title">{show.title}</div>
+        {newTitle && <div className="gift-title-badge">解锁新称号「{newTitle}」</div>}
         <div className="gift-sub">{sub}</div>
+        {note && !items.length && (
+          <div className="gift-note-card">
+            <b>「{note.title}」</b>
+            <p>{note.text}</p>
+          </div>
+        )}
         {show.preview ? (
           <button className="btn primary" onClick={onClose}>好啦</button>
         ) : show.catchup ? (

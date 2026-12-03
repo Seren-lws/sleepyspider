@@ -3,9 +3,10 @@ import {
   bestTarget, canMove, collect, deal, dealsLeft, findCompleted, hasEmptyCol, hints, isRun, isWon,
   moveCards, newGame, runStart, undoTo, SETS, type Card, type Difficulty, type GameState, type Hint,
 } from './game/engine'
+import { pickSmartSeed } from './game/deal'
 import { isUnlocked, pickLevelupStyle, type Item, type ItemKind } from './game/catalog'
 import {
-  beginGame, catchUp, collectSets, ensureDay, levelFor, markStarted, rewardText, syncGame, threshold, winGame,
+  beginGame, catchUp, collectSets, ensureDay, levelFor, markStarted, rewardText, syncAchievements, syncGame, threshold, winGame,
   type Progress, type Reward,
 } from './game/progress'
 import {
@@ -32,6 +33,8 @@ const toShow = (r: LevelReward): GiftShow => ({
   style: r.item?.kind === 'levelup' ? r.item.id : pickLevelupStyle(r.level),
   title: `升到 Lv.${r.level} 啦`,
   items: r.item ? [r.item] : [],
+  note: r.note,
+  newTitle: r.title,
   bonus: r.bonus,
 })
 
@@ -89,12 +92,22 @@ function boot() {
   const saved = loadGame()
   const g = saved && !isWon(saved.game)
     ? saved
-    : { game: newGame(prefs.difficulty), history: [] as GameState[], elapsed: 0 }
+    : {
+        game: newGame(prefs.difficulty, prefs.smartDeal ? pickSmartSeed(prefs.difficulty, prefs.dealWithEmpty) : undefined),
+        history: [] as GameState[],
+        elapsed: 0,
+      }
   let progress = syncGame(ensureDay(loadProgress(now), now), g.game.seed, g.game.difficulty)
-  // 只在本地预览里有用：网址加 ?lv=17 就假装升到 17 级，方便试补发和新动画
+  // 历史战绩如果已经达到新加的长线成就，打开时直接点亮并加上糖
+  const achSync = syncAchievements(progress, now)
+  if (achSync.rewards.length) {
+    progress = achSync.p
+    saveProgress(progress)
+  }
+  // 只在本地预览里有用：网址加 ?lv=34 就假装升到 34 级，方便试补发和新装扮
   if (import.meta.env.DEV) {
     const lv = Number(new URLSearchParams(location.search).get('lv'))
-    if (lv > 1) progress = { ...progress, candy: threshold(lv) + 1, granted: undefined }
+    if (lv > 1) progress = { ...progress, candy: threshold(lv) + 1, granted: undefined, claimed: undefined }
   }
   // 以前升级时还没做出来的礼物，这次打开先补发（拆完才记成"已发"）
   const catchup = catchUp(progress).items
@@ -263,6 +276,7 @@ export default function App() {
   function equip(kind: ItemKind, id: string) {
     if (kind === 'back') updatePrefs({ back: id })
     else if (kind === 'bg') updatePrefs({ bg: id })
+    else if (kind === 'face') updatePrefs({ face: id })
     else if (kind === 'win') updatePrefs({ winAnim: id })
   }
 
@@ -417,7 +431,8 @@ export default function App() {
     setSheet(null)
     carry.current = []
     updatePrefs({ difficulty: d })
-    const g = newGame(d, seed)
+    const actualSeed = seed ?? (prefsRef.current.smartDeal ? pickSmartSeed(d, prefsRef.current.dealWithEmpty) : undefined)
+    const g = newGame(d, actualSeed)
     applyProgress(beginGame(progressRef.current, g.seed, d))
     commit(g)
   }
@@ -527,7 +542,7 @@ export default function App() {
   const left = dealsLeft(game)
 
   return (
-    <div className="app" ref={appRef} data-back={prefs.back} data-bg={prefs.bg} style={{ '--cw': `${cw}px` } as CSSProperties}>
+    <div className="app" ref={appRef} data-back={prefs.back} data-bg={prefs.bg} data-face={prefs.face} style={{ '--cw': `${cw}px` } as CSSProperties}>
       <GoldDefs />
       <Decor />
       <div className="lace" />

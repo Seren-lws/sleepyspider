@@ -40,6 +40,60 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='220'%3E%3Cdefs%3E%3Cg id='c'%3E%3Cellipse cx='0' cy='0' rx='18' ry='14'/%3E%3Cellipse cx='22' cy='-8' rx='22' ry='19'/%3E%3Cellipse cx='46' cy='1' rx='17' ry='13'/%3E%3Crect x='-6' y='-2' width='60' height='15' rx='7.5'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='%23fff' opacity='.85'%3E%3Cuse href='%23c' x='30' y='50'/%3E%3Cuse href='%23c' transform='translate(165 150) scale(.7)'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='.5'%3E%3Cuse href='%23c' transform='translate(190 40) scale(.45)'/%3E%3C/g%3E%3C/svg%3E") 0 0/260px 220px,
     linear-gradient(180deg, #E4EEFB 0%, #F1ECF9 55%, #FCEEF3 100%);
 }
+[data-bg="pinkcloud"] {
+  --app-bg:
+    linear-gradient(var(--dim), var(--dim)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='220'%3E%3Cdefs%3E%3Cg id='c'%3E%3Cellipse cx='0' cy='0' rx='19' ry='13'/%3E%3Cellipse cx='24' cy='-7' rx='24' ry='18'/%3E%3Cellipse cx='50' cy='1' rx='18' ry='12'/%3E%3Crect x='-6' y='-2' width='62' height='14' rx='7'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='%23FFF5F2' opacity='.75'%3E%3Cuse href='%23c' x='24' y='56'/%3E%3Cuse href='%23c' transform='translate(154 162) scale(.72)'/%3E%3C/g%3E%3C/svg%3E") 0 0/260px 220px,
+    radial-gradient(80% 45% at 80% 10%, rgba(255, 224, 192, .65), transparent 70%),
+    linear-gradient(180deg, #FBE2EA 0%, #FADAD4 52%, #FCEBD9 100%);
+}
+[data-bg="silvermoon"] {
+  --app-bg:
+    radial-gradient(circle at 22% 24%, rgba(255, 250, 232, .85) 0 1px, transparent 1.6px) 0 0/108px 94px,
+    radial-gradient(circle at 78% 66%, rgba(226, 238, 255, .65) 0 .9px, transparent 1.4px) 0 0/72px 66px,
+    radial-gradient(52% 30% at 82% 12%, rgba(214, 228, 255, .28), transparent 72%),
+    linear-gradient(180deg, #1E2842 0%, #2D3D61 55%, #465B82 100%);
+  --brand-ink: #EEF3FC;
+  --brand-ink-soft: #B9C8E4;
+  --brand-glow: transparent;
+}
+[data-bg="galaxy"] {
+  --app-bg:
+    radial-gradient(circle at 18% 22%, rgba(255, 245, 214, .95) 0 1.1px, transparent 1.8px) 0 0/88px 82px,
+    radial-gradient(circle at 68% 58%, rgba(255, 218, 236, .85) 0 .9px, transparent 1.5px) 0 0/64px 58px,
+    radial-gradient(circle at 46% 84%, rgba(196, 226, 255, .8) 0 1px, transparent 1.6px) 0 0/118px 104px,
+    radial-gradient(80% 40% at 20% 25%, rgba(198, 134, 224, .34), transparent 72%),
+    radial-gradient(75% 42% at 85% 75%, rgba(110, 162, 238, .3), transparent 72%),
+    linear-gradient(160deg, #1D183D 0%, #31255C 48%, #4C2F6D 100%);
+  --brand-ink: #F8EEF8;
+  --brand-ink-soft: #CFC0E6;
+  --brand-glow: transparent;
+}
+[data-bg="foxcloud"] {
+  --app-bg:
+    linear-gradient(var(--dim), var(--dim)),
+    radial-gradient(circle at 75% 18%, rgba(255, 248, 228, .85) 0 1px, transparent 1.6px) 0 0/96px 86px,
+    radial-gradient(95% 28% at 30% 34%, rgba(255, 242, 230, .58), transparent 70%),
+    radial-gradient(95% 26% at 75% 68%, rgba(255, 222, 200, .5), transparent 72%),
+    linear-gradient(180deg, #F6D8DF 0%, #F8D4BE 48%, #FBE9D4 100%);
+}
+[data-bg="moonstars"] {
+  --app-bg:
+    radial-gradient(circle at 25% 25%, rgba(255, 239, 196, .95) 0 1.2px, transparent 2px) 0 0/92px 84px,
+    radial-gradient(circle at 72% 48%, rgba(255, 244, 218, .75) 0 .8px, transparent 1.4px) 0 0/58px 54px,
+    radial-gradient(45% 26% at 50% 10%, rgba(246, 221, 174, .22), transparent 70%),
+    linear-gradient(180deg, #161A34 0%, #242B52 55%, #373D6E 100%);
+  --brand-ink: #FBF1DE;
+  --brand-ink-soft: #D3C6B4;
+  --brand-glow: transparent;
+}
+[data-bg="cloudsea"] {
+  --app-bg:
+    linear-gradient(var(--dim), var(--dim)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='220'%3E%3Cdefs%3E%3Cg id='c'%3E%3Cellipse cx='0' cy='0' rx='22' ry='14'/%3E%3Cellipse cx='26' cy='-8' rx='26' ry='19'/%3E%3Cellipse cx='54' cy='1' rx='20' ry='13'/%3E%3Crect x='-8' y='-2' width='68' height='15' rx='7.5'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='%23FFF9F0' opacity='.55'%3E%3Cuse href='%23c' x='20' y='138'/%3E%3Cuse href='%23c' transform='translate(148 168) scale(.8)'/%3E%3C/g%3E%3C/svg%3E") 0 0/260px 220px,
+    radial-gradient(60% 35% at 50% 18%, rgba(255, 243, 214, .65), transparent 72%),
+    linear-gradient(180deg, #D9DDF3 0%, #E7DFF5 48%, #F7EAEF 100%);
+}
 
 /* ================= 牌背 ================= */
 [data-back] { --back-dim: none }
@@ -76,9 +130,89 @@
   --back-frame: #2E2952;
   --back-edge: #E2BD80;
 }
-:root[data-theme="night"] :is([data-back="cat"], [data-back="strawberry"], [data-back="pearl"]) {
+[data-back="fox"] {
+  --back-img:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .6) 0 1.2px, transparent 1.8px) 0 0/10px 10px,
+    linear-gradient(165deg, #FCE4D2, #F2BA98);
+  --back-frame: #E69F78;
+}
+[data-back="stardust"] {
+  --back-img:
+    repeating-linear-gradient(45deg, rgba(246, 221, 174, .22) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, rgba(246, 221, 174, .22) 0 1px, transparent 1px 7px),
+    linear-gradient(165deg, #4B437A, #2F2958);
+  --back-frame: #28224A;
+  --back-edge: #E2BD80;
+}
+[data-back="wolf"] {
+  --back-img:
+    radial-gradient(circle, rgba(235, 244, 255, .85) 0 .7px, transparent 1.1px) 0 0/11px 11px,
+    linear-gradient(165deg, #516692, #2F3E62);
+  --back-frame: #263354;
+  --back-edge: #C9D8F0;
+}
+[data-back="cloudcat"] {
+  --back-img:
+    radial-gradient(circle at 30% 35%, rgba(255, 255, 255, .7) 0 3px, transparent 4px) 0 0/16px 16px,
+    linear-gradient(165deg, #DDF0FD, #C3DCF5);
+  --back-frame: #A8C7EA;
+}
+[data-back="twinmoon"] {
+  --back-img:
+    radial-gradient(circle, rgba(255, 236, 192, .85) 0 .7px, transparent 1.1px) 0 0/10px 12px,
+    linear-gradient(165deg, #6A5289, #443262);
+  --back-frame: #392854;
+  --back-edge: #E6C48B;
+}
+[data-back="snowwolf"] {
+  --back-img:
+    radial-gradient(circle, rgba(255, 255, 255, .95) 0 .8px, transparent 1.3px) 0 0/9px 9px,
+    linear-gradient(165deg, #C7DDF4, #96B5D9);
+  --back-frame: #7D9EC6;
+  --back-edge: #EEF6FF;
+}
+[data-back="starcat"] {
+  --back-img:
+    radial-gradient(circle, rgba(255, 240, 200, .9) 0 .7px, transparent 1.2px) 0 0/10px 10px,
+    linear-gradient(165deg, #5E4074, #38244D);
+  --back-frame: #2D1C40;
+  --back-edge: #E8C589;
+}
+:root[data-theme="night"] :is([data-back="cat"], [data-back="strawberry"], [data-back="pearl"], [data-back="fox"], [data-back="cloudcat"], [data-back="snowwolf"]) {
   --back-dim: brightness(.78) saturate(.92);
 }
+
+/* ================= 牌面风格 ================= */
+[data-face="moonpaper"] {
+  --card-hi: #FAFBFD; --card: #EFF3F9; --card-edge: #CFD9E8;
+  --heart: #C84E74; --spade: #293A5C;
+  --tint-h: rgba(235, 180, 198, .5); --tint-s: rgba(176, 196, 230, .5);
+}
+[data-face="parchment"] {
+  --card-hi: #FCF6E8; --card: #F3E7CF; --card-edge: #DEC9A4;
+  --heart: #B84252; --spade: #443129;
+  --tint-h: rgba(226, 174, 168, .5); --tint-s: rgba(206, 186, 158, .5);
+}
+[data-face="berrytea"] {
+  --card-hi: #FFF9FB; --card: #FDEEF3; --card-edge: #ECCCD7;
+  --heart: #D63E6C; --spade: #542B4F;
+  --tint-h: rgba(245, 186, 206, .55); --tint-s: rgba(212, 180, 222, .5);
+}
+[data-face="starink"] {
+  --card-hi: #F7F8FC; --card: #ECEFFA; --card-edge: #C8CEE8;
+  --heart: #C73E63; --spade: #1F264C;
+  --tint-h: rgba(236, 178, 198, .48); --tint-s: rgba(172, 182, 228, .52);
+}
+[data-face="sagecloud"] {
+  --card-hi: #F8FBF8; --card: #ECF3EC; --card-edge: #CCDACA;
+  --heart: #C85266; --spade: #2C433B;
+  --tint-h: rgba(236, 186, 194, .48); --tint-s: rgba(182, 212, 198, .5);
+}
+:root[data-theme="night"] [data-face="moonpaper"] { --card-hi: #E6EBF3; --card: #D8E0EC; --card-edge: #A5B4CA }
+:root[data-theme="night"] [data-face="parchment"] { --card-hi: #ECE0CA; --card: #E0D0B4; --card-edge: #B59F7E }
+:root[data-theme="night"] [data-face="berrytea"] { --card-hi: #F0E1E7; --card: #E5D2DA; --card-edge: #BC9FA9 }
+:root[data-theme="night"] [data-face="starink"] { --card-hi: #E4E7F4; --card: #D6DBF0; --card-edge: #A2AAD0 }
+:root[data-theme="night"] [data-face="sagecloud"] { --card-hi: #E4ECE4; --card: #D6E2D6; --card-edge: #A2B8A6 }
 
 /* ================= 标题旁的等级和糖罐 ================= */
 .pill {
@@ -108,18 +242,24 @@
 }
 
 .level-card { padding: 12px 14px; border-radius: 20px; background: linear-gradient(135deg, var(--pink-2), var(--glass)); border: 1px solid var(--card-edge) }
-.level-top { display: flex; justify-content: space-between; align-items: center }
+.level-top { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.level-head { display: flex; align-items: center; gap: 8px; min-width: 0 }
 .level-top b { font-family: "Playfair Display", serif; font-size: 24px; line-height: 1 }
-.level-candy { display: flex; align-items: center; gap: 4px; font-family: "Playfair Display", serif; font-weight: 700; font-variant-numeric: lining-nums }
+.level-title {
+  padding: 3px 9px; border-radius: 999px; font-size: 11px; letter-spacing: .08em;
+  background: var(--glass); border: 1px solid var(--gold); color: var(--gold-deep);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.level-candy { display: flex; align-items: center; gap: 4px; font-family: "Playfair Display", serif; font-weight: 700; font-variant-numeric: lining-nums; flex: none }
 .level-candy .k { width: 18px; height: 18px }
 .bar { height: 8px; border-radius: 4px; background: var(--card-edge); margin: 9px 0 7px; overflow: hidden }
 .bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--pink-deep), var(--gold)); transition: width .6s var(--ease) }
 .level-next { font-size: 12px; color: var(--ink-soft); line-height: 1.5 }
 
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: var(--glass); border: 1px solid var(--card-edge) }
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; padding: 4px; border-radius: 16px; background: var(--glass); border: 1px solid var(--card-edge) }
 .tabs button {
   appearance: none; border: 0; background: none; padding: 8px 0; border-radius: 12px; cursor: pointer;
-  font-size: 13px; letter-spacing: .08em; color: var(--ink-soft); transition: all .2s;
+  font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); transition: all .2s;
 }
 .tabs button.on { background: linear-gradient(180deg, var(--pink-2), var(--pink)); color: var(--ink); box-shadow: 0 4px 10px -6px var(--shadow) }
 
@@ -178,7 +318,7 @@ li.done .gain { opacity: .5 }
 }
 .dress.on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(214, 174, 108, .35) }
 .dress.locked { cursor: default }
-.dress.locked .back-preview, .dress.locked .bg-swatch { filter: grayscale(.6) opacity(.5) }
+.dress.locked .back-preview, .dress.locked .bg-swatch, .dress.locked .face-preview { filter: grayscale(.6) opacity(.5) }
 .dress-name { font-size: 12px }
 .dress-lock {
   position: absolute; top: 6px; right: 6px; display: flex; align-items: center; gap: 1px;
@@ -192,6 +332,54 @@ li.done .gain { opacity: .5 }
 .bg-swatch {
   width: 52px; height: 72px; border-radius: 10px; background: var(--app-bg);
   border: 1px solid var(--card-edge); box-shadow: 0 2px 6px -3px var(--shadow);
+}
+.face-preview {
+  position: relative; width: 56px; height: 64px; flex: none;
+}
+.face-mini {
+  position: absolute; width: 34px; height: 48px; border-radius: 6px;
+  background: linear-gradient(180deg, var(--card-hi), var(--card));
+  border: 1px solid var(--card-edge); box-shadow: 0 2px 6px -2px var(--shadow);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.face-mini.spade { left: 2px; top: 4px; transform: rotate(-7deg) }
+.face-mini.heart { right: 2px; bottom: 4px; transform: rotate(7deg) }
+.face-mini b { font-family: "Nunito", "Arial Rounded MT Bold", sans-serif; font-weight: 900; font-size: 13px; line-height: 1 }
+.face-mini svg { width: 13px; height: 13px }
+
+/* ================= 晚安小签收藏册 ================= */
+.notes-list { list-style: none; display: flex; flex-direction: column; gap: 8px }
+.note-card {
+  display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border-radius: 16px;
+  background: linear-gradient(135deg, var(--pink-2), var(--glass)); border: 1px solid var(--card-edge);
+}
+.note-card-ic {
+  flex: none; width: 36px; height: 36px; border-radius: 12px;
+  background: var(--glass); border: 1px solid var(--card-edge);
+  display: grid; place-items: center;
+}
+.note-card-ic .emblem { width: 26px; height: 26px }
+.note-card-body { flex: 1; min-width: 0 }
+.note-card-title { font-size: 14px; font-weight: 600; color: var(--ink) }
+.note-card-text { font-size: 12px; color: var(--ink-soft); line-height: 1.6; margin-top: 3px }
+
+.gift-note-card {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 14px; border-radius: 16px; margin-top: 2px;
+  background: linear-gradient(135deg, var(--pink-2), var(--glass)); border: 1px solid var(--gold);
+}
+.gift-note-card b { font-size: 14px; color: var(--ink) }
+.gift-note-card p { font-size: 12px; color: var(--ink-soft); line-height: 1.55 }
+.gift-note-tile {
+  width: 64px; height: 64px; border-radius: 18px;
+  background: linear-gradient(135deg, var(--pink-2), var(--glass));
+  border: 1.5px solid var(--gold); box-shadow: 0 8px 18px -8px var(--shadow);
+  display: grid; place-items: center;
+}
+.gift-note-tile .emblem { width: 42px; height: 42px }
+.gift-title-badge {
+  display: inline-block; align-self: center; padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; color: var(--gold-deep); background: var(--pink-2); border: 1px solid var(--gold);
 }
 
 /* ================= 升级礼物 ================= */

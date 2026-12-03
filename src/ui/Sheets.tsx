@@ -110,7 +110,14 @@ export function SettingsSheet({ prefs, onChange, onDress, onExport, onRestore, o
       </label>
       <p className="note">关掉就是标准规则：要先把空列填上才能发牌。</p>
 
-      <button className="btn ghost" onClick={onDress}>换牌背和背景</button>
+      <label className="switch-row">
+        <span>舒心发牌</span>
+        <input type="checkbox" checked={prefs.smartDeal} onChange={(e) => onChange({ smartDeal: e.target.checked })} />
+        <i className="switch" aria-hidden="true" />
+      </label>
+      <p className="note">避开一开局就走不动、或者怎么拼都死透的局，依然保留思考感；关掉就是纯随机发牌。</p>
+
+      <button className="btn ghost" onClick={onDress}>换牌背、背景和牌面</button>
 
       <div className="row-label">存档</div>
       <div className="btn-row">

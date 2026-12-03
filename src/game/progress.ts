@@ -1,5 +1,8 @@
 // 养成：金平糖、每日任务、成就、升级、战绩。只管数字，不碰界面
-import { ITEMS, itemAtLevel, type Item } from './catalog'
+import {
+  ITEMS, LEGACY_ITEM_IDS, TITLES, itemAtLevel, noteAtLevel,
+  type GoodnightNote, type Item,
+} from './catalog'
 import { mulberry32, type Difficulty } from './engine'
 
 export interface Stats {
@@ -39,7 +42,8 @@ export interface Progress {
   ach: Record<string, number> // 成就 id → 拿到的时间
   daily: Daily
   cur: CurrentGame | null
-  granted?: number // 礼物已经发到第几级（补发用）
+  granted?: number // 礼物已经发到第几级（兼容旧存档）
+  claimed?: string[] // 已经拆过的装扮 id（精准补发用）
 }
 
 export interface WinInfo {
@@ -57,7 +61,7 @@ export type Reward =
   | { kind: 'task'; id: string; title: string; amount: number }
   | { kind: 'allTasks'; amount: number }
   | { kind: 'ach'; id: string; title: string; amount: number }
-  | { kind: 'level'; level: number; item: Item | null; bonus: number }
+  | { kind: 'level'; level: number; item: Item | null; note: GoodnightNote | null; title: string | null; bonus: number }
 
 export const CANDY = { set: 2, win: { 1: 10, 2: 20 } as Record<Difficulty, number>, task: 5, allTasks: 15, levelBonus: 20 }
 const FAST_TASK = 15 * 60
@@ -78,23 +82,34 @@ export const ACHS: { id: string; title: string; desc: string; reward: number }[]
   { id: 'win10', title: '小有心得', desc: '赢 10 局', reward: 20 },
   { id: 'win50', title: '熟门熟路', desc: '赢 50 局', reward: 40 },
   { id: 'win100', title: '牌桌公主', desc: '赢 100 局', reward: 50 },
+  { id: 'win200', title: '牌桌常驻', desc: '赢 200 局', reward: 80 },
   { id: 'two10', title: '双色好手', desc: '双色赢 10 局', reward: 30 },
+  { id: 'two30', title: '双色老友', desc: '双色赢 30 局', reward: 40 },
+  { id: 'two50', title: '双色大师', desc: '双色赢 50 局', reward: 60 },
+  { id: 'two100', title: '双色女王', desc: '双色赢 100 局', reward: 100 },
   { id: 'sets100', title: '收藏家', desc: '累计收齐 100 串', reward: 30 },
   { id: 'sets500', title: '大收藏家', desc: '累计收齐 500 串', reward: 50 },
+  { id: 'sets1000', title: '星河大藏家', desc: '累计收齐 1000 串', reward: 80 },
   { id: 'noUndo', title: '不回头', desc: '不用撤销赢一局', reward: 15 },
   { id: 'noHint', title: '自己来', desc: '不用提示赢一局', reward: 15 },
   { id: 'pure', title: '一气呵成', desc: '不用提示也不用撤销赢一局', reward: 30 },
   { id: 'fast10', title: '手快快', desc: '10 分钟内赢一局', reward: 20 },
   { id: 'score1000', title: '闪闪发光', desc: '一局拿到 1000 分以上', reward: 30 },
   { id: 'streak3', title: '好运连连', desc: '连赢 3 局', reward: 20 },
+  { id: 'streak5', title: '势如破竹', desc: '连赢 5 局', reward: 35 },
   { id: 'night10', title: '月光常客', desc: '在夜晚模式下赢 10 局', reward: 25 },
+  { id: 'night30', title: '深夜守月人', desc: '在夜晚模式下赢 30 局', reward: 50 },
   { id: 'days7', title: '七个晚上', desc: '累计 7 天做完每日任务', reward: 40 },
+  { id: 'days30', title: '三十个夜晚', desc: '累计 30 天做完每日任务', reward: 80 },
 ]
 
 /* ---------- 等级 ---------- */
 
 /** 升到第 L 级一共要攒多少颗：每一级比上一级多要 15 颗 */
 export const threshold = (L: number) => 30 * (L - 1) + (15 * (L - 1) * (L - 2)) / 2
+
+/** 空档级送的金平糖：至少 20 颗，随等级按下一级门槛的 15% 同步增长 */
+export const levelBonusFor = (L: number) => Math.max(CANDY.levelBonus, Math.round((threshold(L + 1) - threshold(L)) * 0.15))
 
 export function levelFor(candy: number) {
   let L = 1
@@ -193,18 +208,22 @@ function bump(q: Progress, metric: Metric, n: number, rewards: Reward[]) {
 
 function checkAchievements(q: Progress, now: number, rewards: Reward[], win?: WinInfo) {
   const wins = q.stats[1].won + q.stats[2].won
+  const bestStreak = Math.max(q.stats[1].bestStreak, q.stats[2].bestStreak, q.stats[1].streak, q.stats[2].streak)
   const hit: Record<string, boolean> = {
-    firstWin: wins >= 1, win10: wins >= 10, win50: wins >= 50, win100: wins >= 100,
-    two10: q.stats[2].won >= 10,
-    sets100: q.sets >= 100, sets500: q.sets >= 500,
+    firstWin: wins >= 1, win10: wins >= 10, win50: wins >= 50, win100: wins >= 100, win200: wins >= 200,
+    two10: q.stats[2].won >= 10, two30: q.stats[2].won >= 30, two50: q.stats[2].won >= 50, two100: q.stats[2].won >= 100,
+    sets100: q.sets >= 100, sets500: q.sets >= 500, sets1000: q.sets >= 1000,
     noUndo: !!win && win.undos === 0,
     noHint: !!win && win.hints === 0,
     pure: !!win && win.undos === 0 && win.hints === 0,
     fast10: !!win && win.time <= FAST_ACH,
     score1000: !!win && win.score >= 1000,
-    streak3: q.stats[1].streak >= 3 || q.stats[2].streak >= 3,
+    streak3: bestStreak >= 3,
+    streak5: bestStreak >= 5,
     night10: q.nightWins >= 10,
+    night30: q.nightWins >= 30,
     days7: q.taskDays >= 7,
+    days30: q.taskDays >= 30,
   }
   for (const a of ACHS) {
     if (q.ach[a.id] || !hit[a.id]) continue
@@ -213,22 +232,38 @@ function checkAchievements(q: Progress, now: number, rewards: Reward[], win?: Wi
   }
 }
 
+/** 推算出当前存档“已经领过”的装扮 id 集合（兼容没有 claimed 字段的旧存档） */
+function claimedSet(p: Progress, lv: number): Set<string> {
+  if (p.claimed) return new Set(p.claimed)
+  const legacyUpTo = p.granted ?? Math.min(lv, LEGACY_GRANTED)
+  const out = new Set<string>()
+  for (const i of ITEMS) {
+    if (i.level === 1 || (LEGACY_ITEM_IDS.has(i.id) && i.level <= legacyUpTo)) out.add(i.id)
+  }
+  return out
+}
+
 /** 把这次得到的糖加进去，顺便看看升没升级（可能一次升好几级） */
 function payout(q: Progress, rewards: Reward[]): Result {
   let level = levelFor(q.candy)
+  const claimed = claimedSet(q, level)
   for (const r of rewards) if (r.kind !== 'level') q.candy += r.amount
   for (;;) {
     const now = levelFor(q.candy)
     if (now <= level) break
     for (let L = level + 1; L <= now; L++) {
       const item = itemAtLevel(L)
-      const bonus = item ? 0 : CANDY.levelBonus
+      const note = item ? null : noteAtLevel(L)
+      const title = TITLES.find((t) => t.level === L)?.name ?? null
+      const bonus = item ? 0 : levelBonusFor(L)
+      if (item) claimed.add(item.id)
       q.candy += bonus
-      rewards.push({ kind: 'level', level: L, item, bonus })
+      rewards.push({ kind: 'level', level: L, item, note, title, bonus })
     }
     level = now
   }
   q.granted = Math.max(q.granted ?? 0, level)
+  q.claimed = Array.from(claimed)
   return { p: q, rewards }
 }
 
@@ -237,13 +272,26 @@ const LEGACY_GRANTED = 8
 
 /**
  * 补发：已经升过去、但当时礼物还没做出来的那些级，现在把东西补上。
- * 返回要补发的东西（没有就是空的），并记下"已经发到第几级了"
+ * 用 claimed 精准记录每个装扮是否发过，老存档也能精准补发新增装扮。
  */
 export function catchUp(p: Progress): { p: Progress; items: Item[] } {
   const lv = levelFor(p.candy)
-  const from = p.granted ?? Math.min(lv, LEGACY_GRANTED)
-  if (from >= lv) return { p: p.granted === lv ? p : { ...p, granted: Math.max(from, lv) }, items: [] }
-  return { p: { ...p, granted: lv }, items: ITEMS.filter((i) => i.level > from && i.level <= lv) }
+  const claimed = claimedSet(p, lv)
+  const items = ITEMS.filter((i) => i.level > 1 && i.level <= lv && !claimed.has(i.id))
+  for (const i of items) claimed.add(i.id)
+  const nextGranted = Math.max(p.granted ?? 0, lv)
+  const nextClaimed = Array.from(claimed)
+  if (!items.length && p.granted === nextGranted && p.claimed) return { p, items: [] }
+  return { p: { ...p, granted: nextGranted, claimed: nextClaimed }, items }
+}
+
+/** 根据历史累计战绩，自动补发新版本新增但早已达标的长线成就 */
+export function syncAchievements(p: Progress, now: number): Result {
+  const q = structuredClone(p)
+  const rewards: Reward[] = []
+  checkAchievements(q, now, rewards)
+  if (!rewards.length) return { p, rewards: [] }
+  return payout(q, rewards)
 }
 
 /** 收齐了几串（doneCount = 这一局一共收了几串）。撤销再收不会重复给 */

@@ -1,29 +1,46 @@
 import { useState } from 'react'
-import { ITEMS, KIND_NAME, itemAtLevel, type Item, type ItemKind } from '../game/catalog'
+import {
+  GOODNIGHT_NOTES, ITEMS, KIND_NAME, itemAtLevel, nextTitleAfter, noteAtLevel, titleForLevel, unlockedNotes,
+  type Item, type ItemKind,
+} from '../game/catalog'
 import type { Difficulty } from '../game/engine'
-import { ACHS, CANDY, TASKS, levelFor, threshold, type Progress } from '../game/progress'
+import { ACHS, CANDY, TASKS, levelBonusFor, levelFor, threshold, type Progress } from '../game/progress'
 import type { Prefs } from '../storage'
 import { fmtTime } from './format'
 import { IconCheck, IconLock, Konpeito, Medal } from './icons'
 import { ItemTile } from './characters'
+import { NoteEmblem } from './outfits'
 import { Sheet } from './Sheets'
 
-export type GrowthTab = 'tasks' | 'ach' | 'stats' | 'dress'
-const TABS: [GrowthTab, string][] = [['tasks', '今日任务'], ['ach', '成就'], ['stats', '战绩'], ['dress', '装扮']]
+export type GrowthTab = 'tasks' | 'ach' | 'stats' | 'dress' | 'notes'
+const TABS: [GrowthTab, string][] = [
+  ['tasks', '任务'], ['ach', '成就'], ['stats', '战绩'], ['dress', '装扮'], ['notes', '小签'],
+]
 
 export function LevelCard({ candy }: { candy: number }) {
   const lv = levelFor(candy)
   const from = threshold(lv), to = threshold(lv + 1)
   const next = itemAtLevel(lv + 1)
+  const nextNote = next ? null : noteAtLevel(lv + 1)
+  const nextTitle = nextTitleAfter(lv)
+  const rewardPreview = next
+    ? `${KIND_NAME[next.kind]}「${next.name}」`
+    : nextNote
+      ? `晚安小签「${nextNote.title}」+ ${levelBonusFor(lv + 1)} 颗糖`
+      : `一小罐金平糖`
   return (
     <div className="level-card">
       <div className="level-top">
-        <b>Lv.{lv}</b>
+        <div className="level-head">
+          <b>Lv.{lv}</b>
+          <span className="level-title">{titleForLevel(lv)}</span>
+        </div>
         <span className="level-candy"><Konpeito className="k" />{candy}</span>
       </div>
       <div className="bar"><i style={{ width: `${((candy - from) / (to - from)) * 100}%` }} /></div>
       <div className="level-next">
-        再攒 {to - candy} 颗升到 Lv.{lv + 1} · 送你{next ? `${KIND_NAME[next.kind]}「${next.name}」` : `一小罐金平糖`}
+        再攒 {to - candy} 颗升到 Lv.{lv + 1} · 送你{rewardPreview}
+        {nextTitle && nextTitle.level === lv + 1 ? ` · 解锁称号「${nextTitle.name}」` : ''}
       </div>
     </div>
   )
@@ -119,7 +136,7 @@ function Dress({ level, prefs, onEquip, onPreview }: {
   onEquip: (kind: ItemKind, id: string) => void
   onPreview: (item: Item) => void
 }) {
-  const chosen: Partial<Record<ItemKind, string>> = { back: prefs.back, bg: prefs.bg, win: prefs.winAnim }
+  const chosen: Partial<Record<ItemKind, string>> = { back: prefs.back, bg: prefs.bg, face: prefs.face, win: prefs.winAnim }
   const section = (kind: ItemKind, note?: string) => (
     <>
       <div className="row-label">{KIND_NAME[kind]}</div>
@@ -150,8 +167,37 @@ function Dress({ level, prefs, onEquip, onPreview }: {
     <>
       {section('back')}
       {section('bg')}
+      {section('face', '换一套牌面纸色和花色，打双色换换心情。')}
       {section('win', '赢了以后播哪一个。点右上角的 ▶ 可以先看一看。')}
       {section('levelup', '升级时会从解锁的里面随机挑一个。点一下就能看一看。')}
+    </>
+  )
+}
+
+function Notes({ level }: { level: number }) {
+  const notes = unlockedNotes(level)
+  const nextTitle = nextTitleAfter(level)
+  return (
+    <>
+      <p className="note center">
+        已收集 {notes.length} / {GOODNIGHT_NOTES.length} 张晚安小签
+        {nextTitle ? ` · Lv.${nextTitle.level} 解锁称号「${nextTitle.name}」` : ''}
+      </p>
+      {notes.length === 0 ? (
+        <p className="note center">继续升级就能收到猫猫、狐狸、银狼和星月的晚安小签啦～</p>
+      ) : (
+        <ul className="notes-list">
+          {notes.slice().reverse().map((n) => (
+            <li key={n.id} className="note-card">
+              <div className="note-card-ic"><NoteEmblem icon={n.icon} /></div>
+              <div className="note-card-body">
+                <div className="note-card-title">{n.title}</div>
+                <div className="note-card-text">{n.text}</div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   )
 }
@@ -165,6 +211,7 @@ export function GrowthSheet({ p, prefs, initial, onEquip, onPreview, onClose }: 
   onClose: () => void
 }) {
   const [tab, setTab] = useState<GrowthTab>(initial)
+  const lv = levelFor(p.candy)
   return (
     <Sheet title="成长" onClose={onClose} tall>
       <LevelCard candy={p.candy} />
@@ -179,7 +226,8 @@ export function GrowthSheet({ p, prefs, initial, onEquip, onPreview, onClose }: 
         {tab === 'tasks' && <Tasks p={p} />}
         {tab === 'ach' && <Achievements p={p} />}
         {tab === 'stats' && <Stats p={p} />}
-        {tab === 'dress' && <Dress level={levelFor(p.candy)} prefs={prefs} onEquip={onEquip} onPreview={onPreview} />}
+        {tab === 'dress' && <Dress level={lv} prefs={prefs} onEquip={onEquip} onPreview={onPreview} />}
+        {tab === 'notes' && <Notes level={lv} />}
       </div>
       <button className="btn text" onClick={onClose}>好了</button>
     </Sheet>

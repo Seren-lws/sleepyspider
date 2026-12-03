@@ -10,13 +10,15 @@ export interface Prefs {
   difficulty: Difficulty
   back: string
   bg: string
+  face: string
   lastBackup?: number
   dealWithEmpty: boolean
+  smartDeal: boolean
   winAnim: string
 }
 
 export const defaultPrefs: Prefs = {
-  theme: 'day', tapToMove: true, difficulty: 2, back: 'pink', bg: 'cream', dealWithEmpty: true, winAnim: 'win-stars',
+  theme: 'day', tapToMove: true, difficulty: 2, back: 'pink', bg: 'cream', face: 'classic', dealWithEmpty: true, smartDeal: true, winAnim: 'win-stars',
 }
 
 const SAVE_KEY = 'sleepyspider:save:v1'

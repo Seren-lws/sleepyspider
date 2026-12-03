@@ -1,7 +1,7 @@
 // 动画里的小角色：小礼物、小羊、栅栏、小猫、月亮、气球、泡泡、樱花瓣
 import type { CSSProperties } from 'react'
 import type { Item } from '../game/catalog'
-import { BackEmblem, BackPreview, BgSwatch } from './outfits'
+import { BackEmblem, BackPreview, BgSwatch, FacePreview } from './outfits'
 import { SPARKLE_PATH } from './icons'
 
 const INK = '#6B4A55'
@@ -193,9 +193,10 @@ export function AnimIcon({ id }: { id: string }) {
   }
 }
 
-/** 一件东西的小样：牌背、背景、或者动画的小图标 */
+/** 一件东西的小样：牌背、背景、牌面、或者动画的小图标 */
 export function ItemTile({ item }: { item: Item }) {
   if (item.kind === 'back') return <BackPreview back={item.id} />
   if (item.kind === 'bg') return <BgSwatch bg={item.id} />
+  if (item.kind === 'face') return <FacePreview face={item.id} />
   return <div className={`anim-tile ${item.kind}`}><AnimIcon id={item.id} /></div>
 }

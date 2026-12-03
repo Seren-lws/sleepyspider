@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
-  beginGame, catchUp, collectSets, dayKey, emptyProgress, ensureDay, levelFor, markStarted, pickTasks, syncGame,
-  threshold, winGame, TASKS, type Progress, type WinInfo,
+  beginGame, catchUp, collectSets, dayKey, emptyProgress, ensureDay, levelBonusFor, levelFor, markStarted,
+  pickTasks, syncAchievements, syncGame, threshold, winGame, TASKS, type Progress, type WinInfo,
 } from './progress'
+import { titleForLevel, unlockedNotes } from './catalog'
 
 const T0 = new Date(2026, 9, 12, 23, 0).getTime() // 10/12 晚上 11 点
 const win = (o: Partial<WinInfo> = {}): WinInfo => ({ difficulty: 2, time: 1200, score: 800, undos: 3, hints: 2, night: false, ...o })
@@ -71,11 +72,20 @@ describe('等级', () => {
     expect(lv).toMatchObject({ kind: 'level', level: 2, item: { id: 'strawberry' } })
   })
 
-  it('没有礼物的等级送 20 颗金平糖', () => {
-    const p = { ...fresh(), candy: threshold(12) - 1 }
+  it('没有固定装扮的等级送晚安小签和按比例增长的金平糖', () => {
+    const p = { ...fresh(), candy: threshold(23) - 1 }
     const r = collectSets(p, 1, T0)
     const lv = r.rewards.find((x) => x.kind === 'level')
-    expect(lv).toMatchObject({ level: 12, item: null, bonus: 20 })
+    expect(lv).toMatchObject({ level: 23, item: null, bonus: levelBonusFor(23) })
+    expect(lv && lv.kind === 'level' && lv.note?.title).toBeTruthy()
+    expect(levelBonusFor(23)).toBeGreaterThan(20)
+  })
+
+  it('每 5 级解锁专属称号，且 34 级能自动解锁已跨过的晚安小签', () => {
+    expect(titleForLevel(1)).toBe('瞌睡学徒')
+    expect(titleForLevel(34)).toBe('银月守夜人')
+    expect(titleForLevel(35)).toBe('星河织梦者')
+    expect(unlockedNotes(34)).toHaveLength(5)
   })
 })
 
@@ -125,13 +135,29 @@ describe('战绩和连胜', () => {
 })
 
 describe('补发礼物', () => {
-  it('老存档在 17 级：9～17 级的新动画一次补发，第二次就没有了', () => {
+  it('老存档在 17 级（无 granted）：9～17 级的新旧礼物一次补发，第二次就没有了', () => {
     const old = { ...fresh(), candy: threshold(17) + 5 }
     delete old.granted
     const r = catchUp(old)
-    expect(r.items.map((i) => i.level)).toEqual([9, 10, 11, 13, 14, 15, 17])
+    expect(r.items.map((i) => i.level)).toEqual([9, 10, 11, 12, 13, 14, 15, 16, 17])
     expect(r.p.granted).toBe(17)
     expect(catchUp(r.p).items).toEqual([])
+  })
+
+  it('34 级老存档（已有 granted: 34，无 claimed）精准补发所有新增的 14 件装扮且不重复旧装扮', () => {
+    const old = { ...fresh(), candy: threshold(34) + 5, granted: 34 }
+    const r = catchUp(old)
+    expect(r.items.map((i) => i.level)).toEqual([12, 16, 18, 19, 20, 21, 22, 24, 25, 26, 28, 30, 32, 34])
+    expect(catchUp(r.p).items).toEqual([])
+  })
+
+  it('历史累计战绩达标时，自动点亮新增的长线成就', () => {
+    const p = { ...fresh(), sets: 1000, nightWins: 30, taskDays: 30 }
+    p.stats[2].won = 50
+    p.stats[2].bestStreak = 5
+    const r = syncAchievements(p, T0)
+    const ids = r.rewards.flatMap((x) => (x.kind === 'ach' ? [x.id] : []))
+    expect(ids).toEqual(expect.arrayContaining(['two30', 'two50', 'sets1000', 'streak5', 'night30', 'days30']))
   })
 
   it('新玩家不会被补发 1 级的东西', () => {
