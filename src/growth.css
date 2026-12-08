@@ -183,6 +183,11 @@
 }
 
 /* ================= 牌面风格 ================= */
+[data-face="classic"] {
+  --card-hi: #FFFFFF; --card: #FFFBF4; --card-edge: #EBDCCD;
+  --heart: #D2486C; --spade: #3B2840;
+  --tint-h: rgba(246, 198, 208, .55); --tint-s: rgba(208, 192, 222, .50);
+}
 [data-face="moonpaper"] {
   --card-hi: #FAFBFD; --card: #EFF3F9; --card-edge: #CFD9E8;
   --heart: #C84E74; --spade: #293A5C;
@@ -208,6 +213,7 @@
   --heart: #C85266; --spade: #2C433B;
   --tint-h: rgba(236, 186, 194, .48); --tint-s: rgba(182, 212, 198, .5);
 }
+:root[data-theme="night"] [data-face="classic"] { --card-hi: #F2E9DD; --card: #E9DDCE; --card-edge: #BFAA98; --heart: #BF4067; --spade: #2F1F34 }
 :root[data-theme="night"] [data-face="moonpaper"] { --card-hi: #E6EBF3; --card: #D8E0EC; --card-edge: #A5B4CA }
 :root[data-theme="night"] [data-face="parchment"] { --card-hi: #ECE0CA; --card: #E0D0B4; --card-edge: #B59F7E }
 :root[data-theme="night"] [data-face="berrytea"] { --card-hi: #F0E1E7; --card: #E5D2DA; --card-edge: #BC9FA9 }
@@ -235,10 +241,24 @@
 .toast .k { width: 16px; height: 16px; vertical-align: -3px; margin-right: 5px }
 
 /* ================= 成长面板 ================= */
-.sheet.tall { max-height: 88% }
+.sheet.tall { max-height: 88%; overflow: hidden }
 .tab-body {
   min-height: 0; flex: 1 1 auto; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain;
-  margin: 0 -4px; padding: 2px 4px;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -4px; padding: 2px 4px 12px;
+}
+
+.subtabs {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 2px 0 12px;
+}
+.subtabs button {
+  appearance: none; cursor: pointer; padding: 6px 0; border-radius: 999px;
+  border: 1px solid var(--card-edge); background: var(--glass);
+  font-size: 12px; color: var(--ink-soft); transition: all .2s;
+}
+.subtabs button.on {
+  background: var(--pink-2); border-color: var(--gold); color: var(--ink);
+  box-shadow: 0 3px 8px -5px var(--shadow);
 }
 
 .level-card { padding: 12px 14px; border-radius: 20px; background: linear-gradient(135deg, var(--pink-2), var(--glass)); border: 1px solid var(--card-edge) }

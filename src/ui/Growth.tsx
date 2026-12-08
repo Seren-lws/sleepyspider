@@ -130,16 +130,20 @@ function Stats({ p }: { p: Progress }) {
   )
 }
 
+type DressCat = 'back' | 'bg' | 'face' | 'anim'
+const DRESS_CATS: [DressCat, string][] = [['back', '牌背'], ['bg', '背景'], ['face', '牌面'], ['anim', '动画']]
+
 function Dress({ level, prefs, onEquip, onPreview }: {
   level: number
   prefs: Prefs
   onEquip: (kind: ItemKind, id: string) => void
   onPreview: (item: Item) => void
 }) {
+  const [cat, setCat] = useState<DressCat>('back')
   const chosen: Partial<Record<ItemKind, string>> = { back: prefs.back, bg: prefs.bg, face: prefs.face, win: prefs.winAnim }
-  const section = (kind: ItemKind, note?: string) => (
+  const section = (kind: ItemKind, note?: string, showLabel = false) => (
     <>
-      <div className="row-label">{KIND_NAME[kind]}</div>
+      {showLabel && <div className="row-label">{KIND_NAME[kind]}</div>}
       {note && <p className="note">{note}</p>}
       <div className={`dress-grid ${kind}`}>
         {ITEMS.filter((i) => i.kind === kind).map((i) => {
@@ -165,11 +169,22 @@ function Dress({ level, prefs, onEquip, onPreview }: {
   )
   return (
     <>
-      {section('back')}
-      {section('bg')}
-      {section('face', '换一套牌面纸色和花色，打双色换换心情。')}
-      {section('win', '赢了以后播哪一个。点右上角的 ▶ 可以先看一看。')}
-      {section('levelup', '升级时会从解锁的里面随机挑一个。点一下就能看一看。')}
+      <div className="subtabs" role="tablist" aria-label="装扮分类">
+        {DRESS_CATS.map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={cat === id} className={cat === id ? 'on' : ''} onClick={() => setCat(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {cat === 'back' && section('back')}
+      {cat === 'bg' && section('bg')}
+      {cat === 'face' && section('face', '换一套牌面纸色和花色，打双色换换心情。')}
+      {cat === 'anim' && (
+        <>
+          {section('win', '赢了以后播哪一个。点右上角的 ▶ 可以先看一看。', true)}
+          {section('levelup', '升级时会从解锁的里面随机挑一个。点一下就能看一看。', true)}
+        </>
+      )}
     </>
   )
 }
